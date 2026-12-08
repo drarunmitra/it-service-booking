@@ -1,0 +1,30 @@
+{
+  "app": { "title": "IT Service Desk", "demo": "DEMO MODE — sample data, nothing is saved permanently" },
+  "nav": { "bookings": "Bookings", "new": "New booking", "signOut": "Sign out", "language": "తెలుగు" },
+  "login": { "title": "Sign in", "email": "Email", "password": "Password", "submit": "Sign in", "error": "Wrong email or password", "notAdmin": "This account is not an admin account" },
+  "group": { "action": "Needs action", "field": "In the field", "collect": "To collect", "done": "Done" },
+  "status": {
+    "requested": "Requested", "confirmed": "Confirmed", "assigned": "Assigned", "en_route": "On the way",
+    "in_progress": "Work in progress", "completed": "Work done", "paid": "Paid", "cancelled": "Cancelled"
+  },
+  "list": { "empty": "No bookings here", "when": "Not scheduled", "remote": "Remote" },
+  "new": {
+    "title": "New booking", "customerName": "Customer name", "phone": "Mobile number (10 digits)",
+    "language": "Customer language", "consent": "Customer agrees we store their name, phone and address to serve this booking",
+    "service": "Service", "zone": "Mandal / zone", "village": "Village", "landmark": "Landmark",
+    "when": "Preferred time", "submit": "Save booking", "remoteNote": "Remote support needs no address.",
+    "travelNote": "Travel fee is added by zone."
+  },
+  "error": {
+    "required": "This is required", "phone": "Enter a valid 10-digit mobile number",
+    "consent": "Customer consent is required", "service": "Choose a service", "zone": "Choose a zone",
+    "generic": "Could not save. Please try again."
+  },
+  "detail": {
+    "customer": "Customer", "address": "Address", "service": "Service", "technician": "Technician",
+    "unassigned": "Not assigned", "timeline": "History", "assign": "Assign technician", "chooseTech": "Choose technician",
+    "total": "Total", "paid": "Paid", "balance": "Balance due", "noTech": "No verified technician is available",
+    "call": "Call", "price": "Service", "travel": "Travel", "parts": "Parts"
+  },
+  "action": { "confirmed": "Confirm", "cancelled": "Cancel booking", "unassign": "Remove technician", "assign": "Assign", "paid": "Mark paid" }
+}

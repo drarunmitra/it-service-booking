@@ -13,6 +13,14 @@ Rural-first IT service booking platform (Supabase + Next.js PWA). See docs/adr/0
 - Migrations are forward-only once merged. Synthetic seed data only; no real customer data in git.
 - Telugu strings are drafts until a native speaker reviews them.
 
+## App layer
+- Next.js 16 (App Router). `middleware` is now `src/proxy.ts`. `params`/`searchParams` are Promises.
+- Locale is the first path segment (`/te`, `/en`); strings in `src/i18n/{te,en}.json` — keep keys identical (tested).
+- Data goes through `src/data/types.ts` `Repo`. `supabase-repo.ts` is real; `demo-repo.ts` is an in-memory stand-in
+  (`DEMO_MODE=1`, refused in production builds). The DATABASE is authoritative; never re-decide rules in the UI.
+- Forms use `startTransition` submit, not `<form action>`: React 19 resets the form after an action and blanked dropdowns.
+- `npm run e2e` drives the demo app in Chromium on a 390px phone viewport (needs Playwright).
+
 ## Commands
 - `npm test` — unit tests; `npm run typecheck`
 - `npm run test:db` — spins up a throwaway local Postgres, runs migrations, seed and SQL tests
