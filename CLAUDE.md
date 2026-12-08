@@ -21,6 +21,13 @@ Rural-first IT service booking platform (Supabase + Next.js PWA). See docs/adr/0
 - Forms use `startTransition` submit, not `<form action>`: React 19 resets the form after an action and blanked dropdowns.
 - `npm run e2e` drives the demo app in Chromium on a 390px phone viewport (needs Playwright).
 
+## Money controls (slice 3)
+- A UPI reference (UTR) can be recorded once (unique index, case/space-insensitive); payments cannot exceed the balance.
+- Cash is tracked per technician (`technician_cash_balance`); handovers cannot exceed cash held; the cap is `provider.cash_hold_limit_paise`.
+- Alerts (old unreconciled UPI, cash over cap, unpaid > 48h) are pure functions in `src/domain/alerts.ts`.
+- `supabase/tests/50_repo_contract.sql` fails if `supabase-repo.ts` selects a column, FK or RPC argument that does not exist.
+  Update it whenever the repo's selects change.
+
 ## Commands
 - `npm test` — unit tests; `npm run typecheck`
 - `npm run test:db` — spins up a throwaway local Postgres, runs migrations, seed and SQL tests

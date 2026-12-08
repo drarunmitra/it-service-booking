@@ -56,3 +56,44 @@ describe("demo repo mirrors the database rules", () => {
     await expect(repo.transition(paid.id, "cancelled")).rejects.toThrow(/not allowed/);
   });
 });
+
+describe("demo repo: money rules mirror the database", () => {
+  const completed = async () => (await repo.listBookings()).find((r) => r.status === "completed")!; // total 50000
+
+  it("only takes payment after completion", async () => {
+    const requested = (await repo.listBookings()).find((r) => r.status === "requested")!;
+    await expect(repo.recordPayment(requested.id, "cash", 100)).rejects.toThrow(/after completion/);
+  });
+  it("refuses more than the balance and a missing UTR", async () => {
+    const b = await completed();
+    await expect(repo.recordPayment(b.id, "cash", 50001)).rejects.toThrow(/exceeds balance/);
+    await expect(repo.recordPayment(b.id, "upi_qr", 100)).rejects.toThrow(/payment_check/);
+  });
+  it("accepts a UTR once only, ignoring case and spaces, and settles to paid", async () => {
+    const b = await completed();
+    await repo.recordPayment(b.id, "upi_qr", 20000, "  utr777777 ");
+    await expect(repo.recordPayment(b.id, "upi_qr", 100, "UTR777777")).rejects.toThrow(/already recorded/);
+    await repo.recordPayment(b.id, "cash", 30000);
+    expect((await repo.getBooking(b.id))!.status).toBe("paid");
+  });
+  it("reconciles a payment once and keeps the first timestamp", async () => {
+    const p = (await repo.listPayments())[0]!;
+    await repo.reconcilePayment(p.id);
+    const first = (await repo.listPayments()).find((x) => x.id === p.id)!.reconciledAt;
+    expect(first).not.toBeNull();
+    await repo.reconcilePayment(p.id);
+    expect((await repo.listPayments()).find((x) => x.id === p.id)!.reconciledAt).toBe(first);
+  });
+  it("handover cannot exceed cash held", async () => {
+    const { balances } = await repo.cashBalances();
+    const t1 = balances.find((x) => x.fullName === "Tech One")!;
+    await expect(repo.recordHandover(t1.technicianId, 999999)).rejects.toThrow(/exceeds cash held/);
+    await repo.recordHandover(t1.technicianId, 520000);
+    expect((await repo.cashBalances()).balances.find((x) => x.fullName === "Tech One")!.handedOverPaise).toBe(620000);
+  });
+  it("reschedules open bookings only", async () => {
+    const rows = await repo.listBookings();
+    await repo.reschedule(rows.find((r) => r.status === "confirmed")!.id, "2026-12-20T04:30:00.000Z");
+    await expect(repo.reschedule(rows.find((r) => r.status === "paid")!.id, "2026-12-20T04:30:00.000Z")).rejects.toThrow(/cannot reschedule/);
+  });
+});

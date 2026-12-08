@@ -3,7 +3,7 @@ import { getRepo } from "@/data";
 import { allowedNext } from "@/domain/booking";
 import { formatRupees } from "@/domain/pricing";
 import { StatusChip } from "@/components/StatusChip";
-import { assignAction, transitionAction } from "../../../actions";
+import { assignAction, recordPaymentAction, rescheduleAction, transitionAction } from "../../../actions";
 import { dateLocale, isLocale, t, type Locale } from "@/i18n";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +65,27 @@ export default async function BookingDetail({ params, searchParams }: {
           </form>
         )
       )}
+
+      {["requested", "confirmed", "assigned"].includes(b.status) && (
+        <form className="stack" action={rescheduleAction}>
+          <input type="hidden" name="id" value={b.id} /><input type="hidden" name="locale" value={locale} />
+          <label>{t(locale, "detail.newTime")}<input name="when" type="datetime-local" required /></label>
+          <button className="btn" type="submit">{t(locale, "detail.saveTime")}</button>
+        </form>
+      )}
+
+      {b.status === "completed" && (
+        <form className="stack" action={recordPaymentAction}>
+          <h2 style={{ margin: 0 }}>{t(locale, "pay.title")}</h2>
+          <input type="hidden" name="id" value={b.id} /><input type="hidden" name="locale" value={locale} />
+          <label>{t(locale, "pay.method")}
+            <select name="method" defaultValue="upi_qr"><option value="upi_qr">{t(locale, "pay.upi")}</option><option value="cash">{t(locale, "pay.cash")}</option></select></label>
+          <label>{t(locale, "pay.amount")}<input name="amount" inputMode="decimal" defaultValue={String(Math.max(0, b.totalPaise - b.paidPaise) / 100)} required /></label>
+          <label>{t(locale, "pay.utr")}<input name="utr" autoComplete="off" /></label>
+          <button className="btn primary" type="submit">{t(locale, "pay.save")}</button>
+        </form>
+      )}
+      {b.status === "paid" && <p className="muted">{t(locale, "pay.settled")}</p>}
 
       <h2>{t(locale, "detail.timeline")}</h2>
       <ol className="timeline">

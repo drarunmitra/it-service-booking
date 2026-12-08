@@ -15,6 +15,9 @@ export function Header({ locale, name }: { locale: Locale; name?: string }) {
             <nav style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <Link href={`/${locale}/admin`}>{t(locale, "nav.bookings")}</Link>
               <Link href={`/${locale}/admin/new`}>{t(locale, "nav.new")}</Link>
+              <Link href={`/${locale}/admin/dispatch`}>{t(locale, "nav.dispatch")}</Link>
+              <Link href={`/${locale}/admin/reconcile`}>{t(locale, "nav.reconcile")}</Link>
+              <Link href={`/${locale}/admin/cash`}>{t(locale, "nav.cash")}</Link>
               <LangSwitch locale={locale} label={t(locale, "nav.language")} />
               {!isDemo() && (
                 <form action={signOutAction.bind(null, locale)}><button type="submit">{t(locale, "nav.signOut")}</button></form>

@@ -9,7 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "e2e": "DEMO_MODE=1 next dev -p 3111 & SRV=$!; npx --yes wait-on http://localhost:3111/te/admin && node e2e/walkthrough.cjs; code=$?; kill $SRV; exit $code"
+    "e2e": "DEMO_MODE=1 next dev -p 3111 & SRV=$!; npx --yes wait-on http://localhost:3111/te/admin && node e2e/walkthrough.cjs && node e2e/slice3.cjs; code=$?; kill $SRV; exit $code"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

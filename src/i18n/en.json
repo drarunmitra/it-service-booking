@@ -1,30 +1,146 @@
 {
-  "app": { "title": "IT Service Desk", "demo": "DEMO MODE — sample data, nothing is saved permanently" },
-  "nav": { "bookings": "Bookings", "new": "New booking", "signOut": "Sign out", "language": "తెలుగు" },
-  "login": { "title": "Sign in", "email": "Email", "password": "Password", "submit": "Sign in", "error": "Wrong email or password", "notAdmin": "This account is not an admin account" },
-  "group": { "action": "Needs action", "field": "In the field", "collect": "To collect", "done": "Done" },
-  "status": {
-    "requested": "Requested", "confirmed": "Confirmed", "assigned": "Assigned", "en_route": "On the way",
-    "in_progress": "Work in progress", "completed": "Work done", "paid": "Paid", "cancelled": "Cancelled"
+  "app": {
+    "title": "IT Service Desk",
+    "demo": "DEMO MODE — sample data, nothing is saved permanently"
   },
-  "list": { "empty": "No bookings here", "when": "Not scheduled", "remote": "Remote" },
+  "nav": {
+    "bookings": "Bookings",
+    "new": "New booking",
+    "signOut": "Sign out",
+    "language": "తెలుగు",
+    "dispatch": "Schedule",
+    "reconcile": "Reconcile",
+    "cash": "Cash"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "error": "Wrong email or password",
+    "notAdmin": "This account is not an admin account"
+  },
+  "group": {
+    "action": "Needs action",
+    "field": "In the field",
+    "collect": "To collect",
+    "done": "Done"
+  },
+  "status": {
+    "requested": "Requested",
+    "confirmed": "Confirmed",
+    "assigned": "Assigned",
+    "en_route": "On the way",
+    "in_progress": "Work in progress",
+    "completed": "Work done",
+    "paid": "Paid",
+    "cancelled": "Cancelled"
+  },
+  "list": {
+    "empty": "No bookings here",
+    "when": "Not scheduled",
+    "remote": "Remote"
+  },
   "new": {
-    "title": "New booking", "customerName": "Customer name", "phone": "Mobile number (10 digits)",
-    "language": "Customer language", "consent": "Customer agrees we store their name, phone and address to serve this booking",
-    "service": "Service", "zone": "Mandal / zone", "village": "Village", "landmark": "Landmark",
-    "when": "Preferred time", "submit": "Save booking", "remoteNote": "Remote support needs no address.",
+    "title": "New booking",
+    "customerName": "Customer name",
+    "phone": "Mobile number (10 digits)",
+    "language": "Customer language",
+    "consent": "Customer agrees we store their name, phone and address to serve this booking",
+    "service": "Service",
+    "zone": "Mandal / zone",
+    "village": "Village",
+    "landmark": "Landmark",
+    "when": "Preferred time",
+    "submit": "Save booking",
+    "remoteNote": "Remote support needs no address.",
     "travelNote": "Travel fee is added by zone."
   },
   "error": {
-    "required": "This is required", "phone": "Enter a valid 10-digit mobile number",
-    "consent": "Customer consent is required", "service": "Choose a service", "zone": "Choose a zone",
-    "generic": "Could not save. Please try again."
+    "required": "This is required",
+    "phone": "Enter a valid 10-digit mobile number",
+    "consent": "Customer consent is required",
+    "service": "Choose a service",
+    "zone": "Choose a zone",
+    "generic": "Could not save. Please try again.",
+    "amount": "Enter an amount in rupees",
+    "utrRequired": "Enter the UPI reference (at least 6 characters)",
+    "time": "Choose a date and time"
   },
   "detail": {
-    "customer": "Customer", "address": "Address", "service": "Service", "technician": "Technician",
-    "unassigned": "Not assigned", "timeline": "History", "assign": "Assign technician", "chooseTech": "Choose technician",
-    "total": "Total", "paid": "Paid", "balance": "Balance due", "noTech": "No verified technician is available",
-    "call": "Call", "price": "Service", "travel": "Travel", "parts": "Parts"
+    "customer": "Customer",
+    "address": "Address",
+    "service": "Service",
+    "technician": "Technician",
+    "unassigned": "Not assigned",
+    "timeline": "History",
+    "assign": "Assign technician",
+    "chooseTech": "Choose technician",
+    "total": "Total",
+    "paid": "Paid",
+    "balance": "Balance due",
+    "noTech": "No verified technician is available",
+    "call": "Call",
+    "price": "Service",
+    "travel": "Travel",
+    "parts": "Parts",
+    "reschedule": "Change time",
+    "newTime": "New time",
+    "saveTime": "Save time"
   },
-  "action": { "confirmed": "Confirm", "cancelled": "Cancel booking", "unassign": "Remove technician", "assign": "Assign", "paid": "Mark paid" }
+  "action": {
+    "confirmed": "Confirm",
+    "cancelled": "Cancel booking",
+    "unassign": "Remove technician",
+    "assign": "Assign",
+    "paid": "Mark paid"
+  },
+  "dispatch": {
+    "title": "Schedule by day and zone",
+    "unscheduled": "Not scheduled yet",
+    "batch": "{n} jobs in {zone}: do them on one trip",
+    "load": "{name}: {n} jobs",
+    "overload": "Too many jobs",
+    "empty": "Nothing to schedule",
+    "noDays": "No scheduled jobs"
+  },
+  "reconcile": {
+    "title": "Check UPI payments",
+    "hint": "Match each UTR with the bank statement, then tap Matched.",
+    "empty": "Nothing waiting to be checked",
+    "matched": "Matched",
+    "old": "Waiting over 24 hours",
+    "dupe": "Same UTR appears twice",
+    "by": "Recorded by",
+    "done": "Checked",
+    "utr": "UTR"
+  },
+  "cash": {
+    "title": "Cash held by technicians",
+    "collected": "Collected",
+    "handed": "Handed over",
+    "holding": "Holding",
+    "limit": "Limit {limit}",
+    "over": "Over the limit",
+    "handover": "Record handover",
+    "amount": "Amount (₹)",
+    "save": "Save handover",
+    "none": "No technicians"
+  },
+  "pay": {
+    "title": "Record payment",
+    "method": "Method",
+    "upi": "UPI (QR)",
+    "cash": "Cash",
+    "amount": "Amount (₹)",
+    "utr": "UPI reference (UTR)",
+    "save": "Save payment",
+    "settled": "Fully paid"
+  },
+  "alert": {
+    "unreconciled": "{n} UPI payments waiting more than 24 hours to be checked",
+    "cash": "{n} technicians hold more cash than the limit",
+    "unpaid": "{n} finished jobs unpaid for over 48 hours",
+    "none": "All clear"
+  }
 }

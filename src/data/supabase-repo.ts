@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Status } from "../domain/booking";
-import type { BookingDetail, BookingRow, Catalog, Me, NewBooking, Repo } from "./types";
+import type { BookingDetail, BookingRow, CashBalance, Catalog, Me, NewBooking, PayMethod, PaymentRow, Repo } from "./types";
 
 type Rel<T> = T | T[] | null; // PostgREST returns objects for to-one joins; be tolerant
 const one = <T,>(r: Rel<T>): T | null => (Array.isArray(r) ? (r[0] ?? null) : r);
@@ -23,7 +23,7 @@ interface ListRow {
   technician: Rel<{ full_name: string }>;
 }
 
-function toRow(r: ListRow, totals: Map<string, { due: number; paid: number }>): BookingRow {
+function toRow(r: ListRow, totals: Map<string, { due: number; paid: number }>, completed: Map<string, string> = new Map()): BookingRow {
   const cust = one(r.customer), addr = one(r.address), svc = one(r.service), tech = one(r.technician);
   const t = totals.get(r.id);
   return {
@@ -33,6 +33,7 @@ function toRow(r: ListRow, totals: Map<string, { due: number; paid: number }>): 
     serviceNameEn: svc?.name_en ?? "?", serviceNameTe: svc?.name_te ?? "?",
     scheduledFor: r.scheduled_for, createdAt: r.created_at, technicianName: tech?.full_name ?? null,
     totalPaise: t?.due ?? r.price_paise + r.travel_fee_paise, paidPaise: t?.paid ?? 0,
+    completedAt: completed.get(r.id) ?? null,
   };
 }
 
@@ -61,7 +62,10 @@ export function supabaseRepo(sb: SupabaseClient): Repo {
       const { data, error } = await sb.from("booking").select(LIST_SELECT).order("created_at", { ascending: false }).limit(300);
       fail(error);
       const totals = await totalsFor();
-      return ((data ?? []) as unknown as ListRow[]).map((r) => toRow(r, totals));
+      const { data: done, error: e2 } = await sb.from("booking_funnel").select("booking_id, completed_at").not("completed_at", "is", null);
+      fail(e2);
+      const completed = new Map((done ?? []).map((x) => [x.booking_id as string, x.completed_at as string]));
+      return ((data ?? []) as unknown as ListRow[]).map((r) => toRow(r, totals, completed));
     },
 
     async getBooking(id) {
@@ -118,6 +122,53 @@ export function supabaseRepo(sb: SupabaseClient): Repo {
 
     async assign(id, technicianId) {
       const { error } = await sb.rpc("assign_booking", { p_booking: id, p_technician: technicianId });
+      fail(error);
+    },
+
+    async reschedule(id, whenIso) {
+      const { error } = await sb.rpc("reschedule_booking", { p_booking: id, p_when: whenIso });
+      fail(error);
+    },
+
+    async recordPayment(bookingId, method: PayMethod, amountPaise, utr) {
+      const { error } = await sb.rpc("record_payment", { p_booking: bookingId, p_method: method, p_amount_paise: amountPaise, p_utr: utr ?? null });
+      fail(error);
+    },
+
+    async listPayments(): Promise<PaymentRow[]> {
+      const { data, error } = await sb.from("payment")
+        .select(`id, booking_id, method, amount_paise, utr, created_at, reconciled_at,
+          booking:booking_id ( customer:customer_id ( full_name ) ), recorder:recorded_by ( full_name )`)
+        .order("created_at", { ascending: false }).limit(300);
+      fail(error);
+      type PRow = { id: string; booking_id: string; method: PayMethod; amount_paise: number; utr: string | null; created_at: string; reconciled_at: string | null;
+        booking: Rel<{ customer: Rel<{ full_name: string }> }>; recorder: Rel<{ full_name: string }> };
+      return ((data ?? []) as unknown as PRow[]).map((p) => ({
+        id: p.id, bookingId: p.booking_id, method: p.method, amountPaise: p.amount_paise, utr: p.utr,
+        customerName: one(one(p.booking)?.customer ?? null)?.full_name ?? "?", recordedByName: one(p.recorder)?.full_name ?? null,
+        createdAt: p.created_at, reconciledAt: p.reconciled_at,
+      }));
+    },
+
+    async reconcilePayment(id) {
+      const { error } = await sb.rpc("reconcile_payment", { p_payment: id });
+      fail(error);
+    },
+
+    async cashBalances() {
+      const [b, p] = await Promise.all([
+        sb.from("technician_cash_balance").select("technician_id, full_name, collected_paise, handed_over_paise").order("full_name"),
+        sb.from("provider").select("cash_hold_limit_paise").limit(1).maybeSingle(),
+      ]);
+      fail(b.error); fail(p.error);
+      const balances: CashBalance[] = (b.data ?? []).map((x) => ({
+        technicianId: x.technician_id, fullName: x.full_name, collectedPaise: Number(x.collected_paise), handedOverPaise: Number(x.handed_over_paise),
+      }));
+      return { balances, holdLimitPaise: p.data?.cash_hold_limit_paise ?? 500000 };
+    },
+
+    async recordHandover(technicianId, amountPaise) {
+      const { error } = await sb.rpc("record_cash_handover", { p_technician: technicianId, p_amount_paise: amountPaise });
       fail(error);
     },
   };

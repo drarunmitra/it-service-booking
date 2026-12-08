@@ -40,8 +40,8 @@ under an agreed limit). Parameters (prices, fees) are the weakest lever.
 
 ## Roadmap (vertical slices, each tested)
 1. Schema, RLS, transitions, cash ledger, funnel (done)
-2. Next.js shell, auth, admin bookings + dispatch, Telugu i18n
-3. Zone/day dispatch view, daily reconcile + cash settlement screens
+2. Next.js shell, auth, admin bookings, Telugu i18n (done)
+3. Zone/day dispatch, reconcile + cash screens, UTR-once and overpayment guards, alerts (done)
 4. Technician PWA with offline queue and sync-conflict UI; test on real phones
 5. WhatsApp notifications, public booking form
 6. Pilot, then DPDP notice/consent flow, then Razorpay if volume justifies

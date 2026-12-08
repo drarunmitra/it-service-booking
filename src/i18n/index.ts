@@ -8,7 +8,7 @@ export const isLocale = (v: string): v is Locale => (LOCALES as readonly string[
 const dict = { en, te } as const;
 
 /** Dot-path lookup, e.g. t("te", "status.paid"). Falls back to English, then the key. */
-export function t(locale: Locale, key: string): string {
+export function t(locale: Locale, key: string, vars?: Record<string, string | number>): string {
   const walk = (root: unknown): string | undefined => {
     let cur: unknown = root;
     for (const part of key.split(".")) {
@@ -17,7 +17,8 @@ export function t(locale: Locale, key: string): string {
     }
     return typeof cur === "string" ? cur : undefined;
   };
-  return walk(dict[locale]) ?? walk(dict.en) ?? key;
+  const raw = walk(dict[locale]) ?? walk(dict.en) ?? key;
+  return vars ? raw.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : raw;
 }
 
 export const otherLocale = (l: Locale): Locale => (l === "te" ? "en" : "te");
